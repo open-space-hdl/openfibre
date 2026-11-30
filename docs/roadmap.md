@@ -48,11 +48,13 @@ These are verified by simulation only:
 ### Known limitations from the hardware test
 
 - Alignment watchdog at link start: `ML_ALIGN_TIMEOUTS` reads 1 after the link start and after a far-end link reset,
-  so the alignment watchdog of the Multi-Lane layer expired once while the lanes came up. The link then reached four
-  lanes and carried the traffic of the run without a further expiry. A simulation of the start with the transceiver
-  models of the device does not reproduce the expiry; its cause lies outside the simulated models, in the start of
-  the analogue channel; the cause is open. Software that monitors `ML_ALIGN_TIMEOUTS` allows one expiry per link
-  start, as the hardware test does.
+  so the alignment watchdog of the Multi-Lane layer expired once while the lanes came up; the expiry restarted the
+  active lanes without data loss and without a link reset. The link then reached four lanes and carried the traffic of
+  the run without a further expiry. Simulations of the start with the transceiver models of the device do not
+  reproduce the expiry. The cause is open: it lies outside what the simulation models represent, either in the analogue
+  start of the channel or in the behaviour of the far-end equipment (details in the
+  [user guide, section 10](user_guide.md#10-conformance)). Software that monitors `ML_ALIGN_TIMEOUTS` allows one
+  expiry per link start, as the hardware test does.
 - `LANE_STATUS.CDR_LOCK` reads 0 on every lane of the Versal GTY while the lanes carry traffic without errors
   ([issue 57](https://github.com/open-space-hdl/openfibre/issues/57)). The reading concerns the status indication
   only; no function of the core depends on it.
@@ -104,6 +106,7 @@ A configuration outside the scope of TRL 4 reaches TRL 4 through the hardware te
 | Code coverage of the regression (QuestaSim) | Done: statements, branches and state machines closed or justified ([coverage.md](coverage.md)); the first measurement found untested behaviour (input buffer overflow, Interface Reset of the link reset state machine, exits of the lane initialisation, control word errors), closed by 12 new or extended tests. Releases 0.1.1 and 0.1.2 are verified with GHDL and the AMD Vivado simulator; their changed lines are not measured yet ([coverage.md](coverage.md), section 6) |
 | Resource and timing closure on the XCVC1902 | First build: 43852 LUT, 32239 registers, 42 block RAM tiles, 8 DSP; timing not met in the input VC buffers (fixed: register stage per bank); latches of `olo_ft_cc_pulse` replaced by the latch-free `ofb_cc_pulse`. Second build: 46507 LUT, 44618 registers, 54.5 block RAM tiles; WNS -0.055 ns in the beat formation of the input VC buffers (fixed: end flags before the bank stages), lane clock +0.280 ns (column encoder input stage, output register of the receive frame buffer, implementation strategy with post-route optimization). Third build: timing met (WNS +0.030 ns, WHS +0.012 ns), 47992 LUT, 47212 registers, 37 block RAM tiles; beat logic of the input VC buffers without arithmetic and the triplicated synchronisers of Open Logic 4.7.0-ft.2. Fourth build (dac538f): timing met with margin. Reference system spfi_compress with release 0.1.5, including the packet ports of the VCs (NI-1, register map version 7): timing met (WNS +0.529 ns, WHS +0.013 ns), hardware test passed (Technology readiness) |
 | Repeated receiver resets of a lane without a gap (`RxRstGapCycles_g` = 0) when a reset on the device lasts about as long as the initialisation timeout | Documented with its signature and the remedy at run time (LANE_INIT_TIMEOUT, user guide); an automatic remedy (a gap that grows after receiver resets without Active) follows if the hardware test shows the cycle |
+| Expiry of the alignment watchdog at a full link start on the VCK190 (power-up, link reset of the far end): one expiry at six of seven starts, never at a single-lane rejoin; the active lanes restart, no data loss, no link reset, at most one retry (user guide, section 10) | Open: the cause is not identified. Simulations of the start scenarios with the transceiver models of the device align within microseconds; the cause lies outside the models (analogue start of the channel or the far-end equipment). A capture of the alignment state at the expiry on hardware would show which sum expires and with how many lanes active |
 
 ## Dependencies outside this repository
 

@@ -13,6 +13,14 @@ version for a fix.
   against a commercial SpaceFibre interface, 23 of 23 test cases passed, timing met. README badge and status, and the
   section Technology readiness of the roadmap with the scope, what TRL 4 does not cover, the known limitations from
   the hardware test and the steps to TRL 5.
+- Documentation of the alignment watchdog of the Multi-Lane layer (ML-AL-11) at a link start. The user guide
+  (section 10) no longer states that the default bound lies far above the alignment time after a link start: on the
+  VCK190 hardware the watchdog expires once at most full link starts, restarts the active lanes and costs no data
+  and no link reset, while the simulation of these starts never reaches the bound; the cause is open. The user guide
+  states what an integrator should expect and count, the specification and the architecture of `ofb_multilane` state
+  that the sums run from the first active lane at a link start, the verification report of `ofb_core` states when
+  TC-CORE-03 reads ML_ALIGN_TIMEOUTS, the hardware test procedure of `ofb_vck190` accepts one expiry at a link start,
+  and the roadmap lists the open observation. No change of the design.
 
 ## [0.1.5] - 2026-11-18
 

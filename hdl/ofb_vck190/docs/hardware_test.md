@@ -150,11 +150,11 @@ that last about as long as its initialisation timeout or longer: read the durati
 
 | Test | Steps | Pass criterion |
 | --- | --- | --- |
-| TC-VCK-HW-01 Link start | Program the device image (Vivado Hardware Manager); start the lanes of the far end | LED 0 (transmitters ready) and LED 1 (receivers ready) on after programming; LED 2 (all lanes aligned) and LED 3 (link initialised) on after the far end started; the far end reports the link up with four lanes |
+| TC-VCK-HW-01 Link start | Program the device image (Vivado Hardware Manager); start the lanes of the far end | LED 0 (transmitters ready) and LED 1 (receivers ready) on after programming; LED 2 (all lanes aligned) and LED 3 (link initialised) on after the far end started; the far end reports the link up with four lanes; ML_ALIGN_TIMEOUTS (0x078) 0 or 1 (one expiry of the alignment watchdog at a link start is expected, user guide section 10); a write clears it before the next test |
 | TC-VCK-HW-02 Echo | The far end sends 1000 packets of 1 to 1024 bytes with random content on each of the VCs 0 to 7 | Every packet comes back unchanged and in order on its VC; no error or retry at the far end |
 | TC-VCK-HW-03 Broadcast | The far end sends 100 broadcast messages with random channel, B_TYPE and DELAYED flag | Every message comes back unchanged |
 | TC-VCK-HW-04 Throughput | The far end sends packets of 1024 bytes continuously on all VCs and measures the received rate | About 90 % of 4 x 5 Gbit/s per direction (simulation: 90 % with traffic in both directions, the echo loads both) |
-| TC-VCK-HW-05 Link reset | Link reset at the far end, then traffic as in TC-VCK-HW-02 | LED 3 goes off and on again; traffic afterwards correct |
+| TC-VCK-HW-05 Link reset | Link reset at the far end, then traffic as in TC-VCK-HW-02 | LED 3 goes off and on again; ML_ALIGN_TIMEOUTS 0 or 1 and at most one retry during the restart; traffic afterwards correct |
 | TC-VCK-HW-06 Lane failure | If the far end can disable a lane: disable lane 3 during traffic, enable it again | Traffic continues on three lanes without loss, the lane joins again |
 | TC-VCK-HW-07 Error recovery | If the far end can inject errors: bit errors or corrupted frames during traffic | Every packet comes back unchanged; the far end counts the retries |
 | TC-VCK-HW-08 Bit error rate | PRBS test of every lane with `prbs_ber` (section 7): PRBS-31 and PRBS-7 sent and checked, with a QSFP loopback module, with the far end (same pattern) or in the near-end serial loopback (LANE_CTRL bit 16); 480 s per lane and pattern | Checkers locked; no error (BER below 1e-12 at 95 % confidence); the forced error counted once |

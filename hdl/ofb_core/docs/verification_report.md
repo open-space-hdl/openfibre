@@ -80,7 +80,10 @@ and with the lock time of the transceiver model and near the ends of the interva
 and 17.0 us (`lanes4_pin_lock16650`, `lanes4_pin_lock16830`, `lanes4_pin_lock17000`). In each of the three runs with
 these lock times the alignment watchdog of A expires once (ML_ALIGN_TIMEOUTS 1 at A, 0 at B), the lanes start again,
 the link stays initialised and every packet is delivered in order. Without the watchdog the error recovery with the
-lock time of the transceiver model stalled with A in Not Ready (the defect in section 2).
+lock time of the transceiver model stalled with A in Not Ready (the defect in section 2). TC-CORE-03 reads
+ML_ALIGN_TIMEOUTS at the end of the test only; these expiries are attributed to the word losses at the comma
+realignments, and the link start of these runs is not checked separately. The expiry of the watchdog at a link start
+on hardware is described in the user guide, section 10.
 
 Full regression at commit d587ac2, GHDL in the CI workflow (run 39081619707, 2026-10-18): 396 of 396 tests pass, 153
 of them of `ofb_core_tb` and `ofb_core_cc_tb`:
