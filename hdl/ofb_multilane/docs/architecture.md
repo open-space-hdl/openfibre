@@ -246,7 +246,9 @@ layer (until the lane is in ClearLine), and the MIB counts the expiry (ML_ALIGN_
 counters only when it holds for `AlignTimeoutWords_g / 8` cycles in a row (third counter), so that short alignments
 between misalignments, as with a skew of four words when a SKIP word leaves a gap on all lanes, do not restart the
 watchdog. A link reset, the bypass and the loss of all active receiving lanes clear all counters; with
-`AlignTimeoutWords_g` = 0 they stay at zero.
+`AlignTimeoutWords_g` = 0 they stay at zero. A lane that joins or leaves does not clear them. At a link start the
+counters therefore run from the first active receiving lane, and the time until the last lane has joined and the far
+end sends words of its Data Link layer counts as well (behaviour on hardware: user guide, section 10).
 
 ### 2.8 ofb_ml_rx (ML-6)
 
