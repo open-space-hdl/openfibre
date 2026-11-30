@@ -8,6 +8,11 @@ version for a fix.
 
 ### Changed
 
+- Technology readiness level 4 for the configuration of the reference system spfi_compress (4 lanes, 2 virtual
+  channels, 6.25 Gbit/s per lane, `ofb_pa_gty` on the Versal GTY): hardware test on the AMD VCK190 evaluation kit
+  against a commercial SpaceFibre interface, 23 of 23 test cases passed, timing met. README badge and status, and the
+  section Technology readiness of the roadmap with the scope, what TRL 4 does not cover, the known limitations from
+  the hardware test and the steps to TRL 5.
 - Documentation of the alignment watchdog of the Multi-Lane layer (ML-AL-11) at a link start. The user guide
   (section 10) no longer states that the default bound lies far above the alignment time after a link start: on the
   VCK190 hardware the watchdog expires once at most full link starts, restarts the active lanes and costs no data
