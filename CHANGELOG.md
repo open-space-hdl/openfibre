@@ -4,6 +4,16 @@ The notable changes of OpenFibre. The versions follow semantic versioning: 0.y.z
 version for an incompatible change of ports, generics or the register map, a minor version for a feature and a patch
 version for a fix.
 
+## [Unreleased]
+
+### Changed
+
+- Technology readiness level 4 for the configuration of the reference system spfi_compress (4 lanes, 2 virtual
+  channels, 6.25 Gbit/s per lane, `ofb_pa_gty` on the Versal GTY): hardware test on the AMD VCK190 evaluation kit
+  against a commercial SpaceFibre interface, 23 of 23 test cases passed, timing met. README badge and status, and the
+  section Technology readiness of the roadmap with the scope, what TRL 4 does not cover, the known limitations from
+  the hardware test and the steps to TRL 5.
+
 ## [0.1.5] - 2026-11-18
 
 Patch release. The flags of bandwidth use of the management information base are defined from the reset on, also
