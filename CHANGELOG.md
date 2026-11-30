@@ -22,6 +22,18 @@ version for a fix.
   TC-CORE-03 reads ML_ALIGN_TIMEOUTS, the hardware test procedure of `ofb_vck190` accepts one expiry at a link start,
   and the roadmap lists the open observation. No change of the design.
 
+### Fixed
+
+- `ofb_pa_gty`: the transmitted PRBS pattern (`Phy_PrbsTxSel`) reached the wizard ports `ch_txprbssel` without a
+  register. The majority voters of the MIB crossing to `LaneClk` therefore drove the synchronisers that the wizard
+  places on each bit into `FreeRunClk` through combinational logic (AMD `report_cdc`: CDC-10, one per bit and lane).
+  The pattern now passes a register of `LaneClk` first, as the serial loopback enables do: four registers per lane,
+  one `LaneClk` cycle of latency on a static control, no other change of behaviour. The checked pattern is
+  unchanged. The architecture of `ofb_pa_gty` describes the crossing, its single event upset behaviour and why the
+  selection is quasi-static; the user guide (section 6) states that TX_PATTERN and RX_PATTERN change only while the
+  lane carries no traffic and that a count reset follows every change. Ports, generics and the register map are
+  unchanged.
+
 ## [0.1.5] - 2026-11-18
 
 Patch release. The flags of bandwidth use of the management information base are defined from the reset on, also

@@ -340,6 +340,11 @@ replace the SpaceFibre traffic of a lane (8B/10B bypassed), so the link goes dow
 6. LANE_PRBS_CTRL bit 17 inserts one error into the transmitted pattern (test of the measurement chain).
 7. LANE_PRBS_CTRL = 0 ends the test; LaneStart starts the link again.
 
+TX_PATTERN and RX_PATTERN (LANE_PRBS_CTRL bits 3:0 and 7:4) are quasi-static. Change them only while the lane carries
+no traffic, and follow every change, also one at the far end, with a count reset (LANE_PRBS_CTRL bit 16) as in step 3.
+The transceiver takes the four bits of the transmitted pattern over one by one, so the words sent around a change
+belong to no pattern, and a checker needs to lock again after a change of the pattern it checks or receives.
+
 An errored word counts once, also when it holds several bit errors; at the bit error rates of interest (below 1e-9)
 the difference is negligible.
 
