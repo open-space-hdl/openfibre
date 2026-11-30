@@ -37,7 +37,8 @@ Closure rules:
 
 Run of release 0.1.5 on 2026-11-18 on the release branch, with the behavioural model of the Physical adapter, on
 commit 11be07f (Open Logic 4.8.0-ft.2). Release 0.1.5 changes one design source, `ofb_mib.vhd`; its QuestaSim
-regression is one run with coverage.
+regression is one run with coverage. Release 1.0.0 has the design sources, the testbenches and the Open Logic pin of
+release 0.1.5 unchanged, so this run and the numbers below apply to it.
 
 - With coverage: the full regression, 427 tests, all passed.
 - The coverage below merges the 427 per-test databases of this run (`ofb_core_tb` 163, `ofb_pa_gty_model_tb` 44,
