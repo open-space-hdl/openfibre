@@ -474,12 +474,34 @@ ends start again, the skew is gone, the link aligns and the Data Link layer cont
 buffer is kept (5.7.7i), so no data is lost and no packet ends with an EEP. With two OpenFibre ends the stuck end acts
 first; the bound of twice the value in Near-End Ready also recovers a far end that has no watchdog, because the
 LaneReset restarts its lanes as well. The default of 10000 cycles (64 us at 156.25 MHz) is two SKIP intervals, so that
-the clock correction of a transceiver can restore a skew first, and lies far above the alignment time after a link start
-and after a single comma slip (verification report of `ofb_core`). Each expiry increments ML_ALIGN_TIMEOUTS. Under a
+the clock correction of a transceiver can restore a skew first, and lies far above the realignment time after a single
+comma slip (verification report of `ofb_core`). Each expiry increments ML_ALIGN_TIMEOUTS. Under a
 lasting high bit error rate, when comma slips follow each other faster than the stable time, the times add up and the
 watchdog restarts the lanes repeatedly. This is intended: the error recovery buffer is kept, ML_ALIGN_TIMEOUTS shows the
 restarts, and LANE_TIMEOUT_COUNT and the error counters (DL_ERRORS, RXERR_COUNT of LANE_STATUS) show the cause. With
 `AlignTimeoutWords_g` = 0 such a stall lasts until a LaneReset or a Link Reset through the MIB.
+
+Alignment watchdog at a link start. The sums start when the first receiving lane enters Active, and only a stable
+Both-Ends Ready clears them, so at a link start they also count the time until the last lane has joined and the far end
+sends words of its Data Link layer. In the hardware test of release 0.1.5 in a reference system on the AMD VCK190
+(four lanes at 6.25 Gbit/s, the default bound, the lane settings of the VCK190 design: LANE_INIT_TIMEOUT of 3 ms and a
+receiver reset at every restart of a lane, `RxRstGapCycles_g` = 0; far end a commercial SpaceFibre interface), the
+watchdog expired once at six of seven full link starts, after power-up and after a link reset of the far end, and never
+when a single lane rejoined a running link. The expiry restarts the active lanes, each with a receiver reset of
+`ofb_pa_gty`, and the link then initialises on all lanes. It costs no data and no link reset: the error recovery buffer
+is kept, and words of the Data Link layer that the restart cuts are recovered by a retry (DL_RETRIES, at most one per
+start in the test). Simulations of these starts with the transceiver models of the device and the settings of the
+VCK190 design (power-up with a late lane, link reset of the far end, lanes that return long after their receiver
+resets) align within microseconds and never reach the bound. The cause of the expiry on hardware is not identified; it
+lies outside what the simulation models represent, in the analogue start of the channel (clock-data recovery, receive
+buffer and comma alignment while the signal settles) or in the behaviour of the far-end equipment. An integrator should
+therefore expect ML_ALIGN_TIMEOUTS to increase by 0 or 1 at each full link start, together with a few counts of
+ML_MISALIGNED, with the expiry one more receiver reset of every active lane (RX_RESETS, LANE_TIMEOUT_COUNT bits 31:16)
+and possibly one retry, and should read and clear these registers once the link is up. A far end that sends no word of
+its Data Link layer while one of its own lanes is still initialising keeps this end in Near-End Ready; the watchdog
+then expires about every 2 x `AlignTimeoutWords_g` cycles until that lane has joined, and a larger bound avoids it.
+Two or more expiries in one link start, or an expiry while the link carries traffic, point to a real alignment stall
+(LANE_TIMEOUT_COUNT, LANE_EVENTS and DL_ERRORS show the lanes and errors involved).
 
 Join hold. The lanes of a link complete their initialisation at different times: every lane has its own handshake, CDR
 lock and comma alignment, and lanes in different transceiver quads or duals differ more. When the first lanes are
