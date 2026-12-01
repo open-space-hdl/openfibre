@@ -389,6 +389,9 @@ architecture struct of ofb_pa_gty is
     signal TxDpCnt   : natural range 0 to 255                    := 0;
     signal TxDpReset : std_logic                                 := '0';
 
+    -- Transmitted PRBS pattern of every lane, a register of LaneClk in front of the synchronisers of the wizard
+    signal PrbsTxLane : std_logic_vector(4*NumLanes_g-1 downto 0) := (others => '0');
+
     -- Reset synchronised to FreeRunClk and stretched
     signal RstFree : std_logic;
 
@@ -536,7 +539,7 @@ begin
             Loopback(c)      <= LbNearPma_c when Phy_SerialNearLoopback(c) = '1' else
                                 LbFarPma_c when Phy_SerialFarLoopback(c) = '1' else
                                 "000";
-            PrbsTxSel(c)     <= Phy_PrbsTxSel(4*c+3 downto 4*c);
+            PrbsTxSel(c)     <= PrbsTxLane(4*c+3 downto 4*c);
             PrbsRxSel(c)     <= Phy_PrbsRxSel(4*c+3 downto 4*c);
             PrbsForce(c)     <= Phy_PrbsForceErr(c);
             PrbsCntRst(c)    <= Phy_PrbsCntReset(c);
@@ -658,6 +661,19 @@ begin
                 TxDpCnt   <= 0;
                 TxDpReset <= '0';
             end if;
+        end if;
+    end process;
+
+    -----------------------------------------------------------------------------------------------
+    -- Transmitted PRBS pattern. The wizard takes TXPRBSSEL through one synchroniser per bit into FreeRunClk. The
+    -- selection comes from logic of the lane clock domain (the voters of the MIB crossing): a register of the lane
+    -- clock in front of the synchronisers, as for the serial loopbacks. The checked pattern (RXPRBSSEL) has no
+    -- crossing in the wizard and is connected directly
+    -----------------------------------------------------------------------------------------------
+    p_prbs_lane : process (UsrClk) is
+    begin
+        if rising_edge(UsrClk) then
+            PrbsTxLane <= Phy_PrbsTxSel;
         end if;
     end process;
 

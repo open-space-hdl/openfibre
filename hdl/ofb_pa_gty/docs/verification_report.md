@@ -313,6 +313,25 @@ without coverage; the model testbenches in the full regression at commit c413cc4
 `ofb_pa_gty_model_core_tb` 7 of 7 in both modes ([coverage record](../../../docs/coverage.md)). With TC-PA-26 and
 TC-PA-27 the sequencer is covered completely (statements, branches, states, transitions and conditions).
 
+### Register of the transmitted PRBS pattern
+
+Runs on 2026-12-01 with Vivado 2025.2 (xsim) on commit f07aeef, which adds the register of `LaneClk` in front of
+`ch_txprbssel` (architecture, section 4), with the transceiver wizard instance created again by `tcl/ofb_gtw.tcl`
+(unchanged since release 0.1.3): `python tools/run_xsim.py ofb_pa_gty_tb ofb_vck190_tb`, 2 of 2 passed at the first
+attempt.
+
+| Testbench | Test | Result | Simulated time |
+| --- | --- | --- | --- |
+| `ofb_pa_gty_tb` | TC-PA-01, TC-PA-04, TC-PA-06 | Pass | 132 us |
+| `ofb_vck190_tb` | TC-VCK-01 | Pass | 99 us |
+
+The results equal those of release 0.1.4: `ofb_pa_gty_tb` 398 and 342 data words per lane without error, 409 per lane
+in near-end serial loopback, the PRBS-31 checkers of all lanes locked at 108.506 us (the same time as in releases
+0.1.3 and 0.1.4), 2 or 3 words with errors per lane after the bit errors on the line, 769 words with errors at the
+PRBS-7 checker of lane 0 on the PRBS-31 pattern. `ofb_vck190_tb`: link initialised after 94.6 us, 6 packets back on
+every one of the 8 VCs, 4 broadcast messages back, DL_ERRORS 0 and no retry at the far end. The other test runs
+leave the PRBS selection at its reset value 0, as `ofb_vck190_tb` does, and were not repeated.
+
 ### Behavioural model (architecture `mdl`)
 
 Run on 2026-10-17 with GHDL 6.0.0 (mcode), VUnit 5.0.0.dev7: `python run.py "*ofb_pa_gty_model*"`, 46 of 46 tests

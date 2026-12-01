@@ -39,8 +39,8 @@ transceivers completely (PA-RS-02).
 | `PhyRx_CodeErr` flags l | `ch_rxctrl3(3:0)` (not in table per byte) |
 | `PhyRx_Valid(l)` | receiver of the lane ready (synchronised `rst_rx_done` and no entire receiver reset of the lane in progress), `Phy_RxEnable(l)`, not in the reset window of the receive elastic buffer, and a K character received on the lane since the receiver is ready (the receive buffer outputs zero words while it starts) |
 | `Phy_NoSignal(l)` | always 0 (PA-IF-03, ECSS 5.4.2.4b.1): the receive electrical idle of the transceiver is specified for data detection up to 2.5 Gbit/s only, so it serves the CDR hold and the status only; a lost signal reaches the Lane layer as words with errors (RXERR) |
-| `Phy_SerialNearLoopback(l)`, `Phy_SerialFarLoopback(l)` | `QUAD0_chl_loopback` = 010 (near-end PMA loopback) or 100 (far-end PMA loopback); a change of the far-end loopback (synchronised to FreeRunClk) pulses `INTF0_rst_tx_datapath_in` for 256 cycles |
-| `Phy_PrbsTxSel(l)`, `Phy_PrbsForceErr(l)` | `ch_txprbssel`, `ch_txprbsforceerr` (PRBS generator of the channel, after the 8B/10B encoder) |
+| `Phy_SerialNearLoopback(l)`, `Phy_SerialFarLoopback(l)` | `QUAD0_chl_loopback` = 010 (near-end PMA loopback) or 100 (far-end PMA loopback); a change of the far-end loopback (synchronised to FreeRunClk after a register of `LaneClk`, section 4) pulses `INTF0_rst_tx_datapath_in` for 256 cycles |
+| `Phy_PrbsTxSel(l)`, `Phy_PrbsForceErr(l)` | `ch_txprbssel` through a register of `LaneClk` (section 4), `ch_txprbsforceerr` (PRBS generator of the channel, after the 8B/10B encoder) |
 | `Phy_PrbsRxSel(l)`, `Phy_PrbsCntReset(l)` | `ch_rxprbssel`, `ch_rxprbscntreset` (PRBS checker of the channel, before the 8B/10B decoder) |
 | `Phy_PrbsErr(l)`, `Phy_PrbsLocked(l)` | `ch_rxprbserr`, `ch_rxprbslocked` (receive user clock = `LaneClk`) |
 | `Stat_ClkCor(l)` | `ch_rxclkcorcnt` /= 0 (a SKIP word inserted or removed in this cycle) |
@@ -79,6 +79,28 @@ its master reset would leave `Stat_TxReady` at 0 for good: the link would not st
 ready status without a lane clock. `LaneRst` comes from an `olo_base_reset_gen` on `LaneClk` (`RstInPolarity_g` = '0',
 `SyncTmr_g` = true) with `Stat_TxReady` as input: set without a clock edge while the transmitters are not ready,
 released synchronously.
+
+Two controls of the `LaneClk` domain cross to `FreeRunClk`: the serial loopback enables (`Phy_SerialNearLoopback`,
+`Phy_SerialFarLoopback`) in an `olo_intf_sync` with `SyncTmr_g` = true, and the transmitted PRBS pattern
+(`ch_txprbssel`) in the wizard, which takes each of its bits through a synchroniser of its own into its free-running
+clock (`gtwiz_freerun_clk` = `FreeRunClk`). In a core both come from the majority voters of the MIB crossing to
+`LaneClk`, which are combinational logic. Each control therefore passes a register of `LaneClk` before its
+synchroniser, so that the synchroniser samples a register and never the output of a logic function; the register
+costs one `LaneClk` cycle of latency on a static control. Like the source after a reset, it has the initial value 0
+and no reset. The checked pattern (`ch_rxprbssel`) has no crossing in the wizard and is connected directly.
+
+The per-bit synchronisers of the wizard do not keep the four bits of the transmitted pattern coherent: after a change,
+the transceiver can apply a mix of old and new bits for about one cycle of `FreeRunClk`, whatever drives the ports.
+The PRBS selection is therefore quasi-static: software changes it only while the lane carries no traffic and resets
+the counts after every change (LANE_PRBS_CTRL bit 16,
+[user guide, section 6](../../../docs/user_guide.md#6-programming-sequence)).
+
+Single event upsets: the two registers load their input in every `LaneClk` cycle, so an upset lasts one cycle. For
+the transmitted pattern it is of the same class as an upset of the synchroniser registers of the wizard on this path
+(four per bit), which are not triplicated either. Like all logic outside the crossings, the registers rely on the TMR
+of the synthesis tool: it triplicates each register and drives the synchroniser from a voter again. The voter is
+monotone and its three inputs are registers of one clock that switch in the same direction, so a change of the voted
+value is a single transition.
 
 ## 5. Reset sequencer
 
