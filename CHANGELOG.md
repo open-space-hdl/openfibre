@@ -7,7 +7,7 @@ map, a minor version a feature and a patch version a fix.
 
 ## [Unreleased]
 
-## [1.0.0] - 2026-11-30
+## [1.0.0] - 2026-12-01
 
 First release at TRL 4: the configuration of the reference system spfi_compress (4 lanes, 2 virtual channels,
 6.25 Gbit/s per lane, `ofb_pa_gty` on the Versal GTY) was tested on hardware in the laboratory; every other
