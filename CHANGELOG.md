@@ -1,10 +1,26 @@
 # Changelog
 
-The notable changes of OpenFibre. The versions follow semantic versioning: 0.y.z while the core is at TRL 3, a major
-version for an incompatible change of ports, generics or the register map, a minor version for a feature and a patch
-version for a fix.
+The notable changes of OpenFibre. The versions follow semantic versioning: the versions 0.y.z were verified by
+simulation (TRL 3), and 1.0.0 is the first release at TRL 4 (tested on hardware in a reference system; the roadmap
+states the scope). A major version marks an incompatible change of ports, stream formats, generics or the register
+map, a minor version a feature and a patch version a fix.
 
 ## [Unreleased]
+
+## [1.0.0] - 2026-12-01
+
+First release at TRL 4: the configuration of the reference system spfi_compress (4 lanes, 2 virtual channels,
+6.25 Gbit/s per lane, `ofb_pa_gty` on the Versal GTY) was tested on hardware in the laboratory; every other
+configuration and function stays at TRL 3. The HDL, the testbenches, the ports, generics, stream formats, the register
+map (version 10) and the Open Logic pin (4.8.0-ft.2) are those of 0.1.5, the release that ran in the hardware test;
+the major version marks TRL 4, not an incompatible change. The verification of 0.1.5 therefore applies: 427 of 427
+tests in GHDL and in QuestaSim with code coverage, `lint/synth_check.py` with 15 configurations, and the code coverage
+of [coverage.md](docs/coverage.md). The GHDL regression runs again in the CI of the release pull request.
+
+Known limitations from the hardware test, described in the section Technology readiness of the
+[roadmap](docs/roadmap.md#technology-readiness): the alignment watchdog of the Multi-Lane layer expires once at most
+full link starts and restarts the active lanes without data loss; `LANE_STATUS.CDR_LOCK` reads 0 on the Versal GTY
+([issue 57](https://github.com/open-space-hdl/openfibre/issues/57)); `LANE_REASONS` shows another value at every read.
 
 ### Changed
 
